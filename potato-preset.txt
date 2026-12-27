@@ -1,0 +1,16 @@
+# Abir Potato Preset - Vivo Y12
+renderDistance:4
+simulationDistance:5
+graphicsMode:0
+particles:2
+entityDistanceScaling:0.5
+biomeBlendRadius:0
+maxFps:60
+enableVsync:false
+mipmapLevels:0
+ao:false
+clouds:false
+RAM_MB=1400
+RESOLUTION_SCALE=50
+RENDERER=GL4ES
+JVM_ARGS=-XX:+UseG1GC -XX:MaxGCPauseMillis=50
