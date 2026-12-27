@@ -1,0 +1,31 @@
+# In-Game Recorder System
+# Root lagbe na, Android er nijer permission lagbe
+
+RECORD_BUTTON_CLICK:
+1. Screen record permission chaibe
+   MediaProjection permission
+2. User Allow korle recording start
+3. Upor e choto lal dot / timer dekhabe
+4. Abar click korle recording stop
+
+SETTINGS_POTATO:
+Resolution: 854x480
+FPS: 30
+Bitrate: 2500000
+Encoder: H.264
+Audio: Game sound + Mic OFF
+Save: Movies/AbirLauncher
+
+SETTINGS_NORMAL:
+Resolution: 1280x720
+FPS: 30
+Bitrate: 5000000
+Encoder: H.264
+Audio: Game sound + Mic ON/OFF option
+Save: Movies/AbirLauncher
+
+IMPORTANT:
+- 1080p record korle Vivo Y12 te game lag korbe
+- Tai default 480p thakbe
+- Recording er somoy Optimize button kaj korbe na
+- Game theke ber hole recording auto save hobe
