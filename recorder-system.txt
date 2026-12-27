@@ -1,31 +1,89 @@
-# In-Game Recorder System
-# Root lagbe na, Android er nijer permission lagbe
+package com.abir.launcher.recorder
 
-RECORD_BUTTON_CLICK:
-1. Screen record permission chaibe
-   MediaProjection permission
-2. User Allow korle recording start
-3. Upor e choto lal dot / timer dekhabe
-4. Abar click korle recording stop
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.MediaRecorder
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.Environment
+import android.util.DisplayMetrics
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-SETTINGS_POTATO:
-Resolution: 854x480
-FPS: 30
-Bitrate: 2500000
-Encoder: H.264
-Audio: Game sound + Mic OFF
-Save: Movies/AbirLauncher
+class GameRecorder(private val context: Context) {
 
-SETTINGS_NORMAL:
-Resolution: 1280x720
-FPS: 30
-Bitrate: 5000000
-Encoder: H.264
-Audio: Game sound + Mic ON/OFF option
-Save: Movies/AbirLauncher
+    private var projection: MediaProjection? = null
+    private var virtualDisplay: VirtualDisplay? = null
+    private var recorder: MediaRecorder? = null
+    var isRecording = false
+        private set
 
-IMPORTANT:
-- 1080p record korle Vivo Y12 te game lag korbe
-- Tai default 480p thakbe
-- Recording er somoy Optimize button kaj korbe na
-- Game theke ber hole recording auto save hobe
+    fun createPermissionIntent(): Intent {
+        val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE)
+            as MediaProjectionManager
+        return manager.createScreenCaptureIntent()
+    }
+
+    fun start(resultCode: Int, data: Intent) {
+        if (isRecording) return
+        val manager = context.getSystemService(Context.MEDIA_PROJECTION_SERVICE)
+            as MediaProjectionManager
+        projection = manager.getMediaProjection(resultCode, data)
+
+        val metrics = context.resources.displayMetrics
+        val width = 854
+        val height = 480
+        val density = metrics.densityDpi
+
+        val dir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES),
+            "AbirLauncher"
+        )
+        if (!dir.exists()) dir.mkdirs()
+        val time = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        val output = File(dir, "game_$time.mp4")
+
+        recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            MediaRecorder(context)
+        } else {
+            @Suppress("DEPRECATION") MediaRecorder()
+        }.apply {
+            setVideoSource(MediaRecorder.VideoSource.SURFACE)
+            setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            setVideoEncoder(MediaRecorder.VideoEncoder.H264)
+            setVideoSize(width, height)
+            setVideoFrameRate(30)
+            setVideoEncodingBitRate(2_500_000)
+            setOutputFile(output.absolutePath)
+            prepare()
+        }
+
+        virtualDisplay = projection?.createVirtualDisplay(
+            "AbirRecorder", width, height, density,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+            recorder?.surface, null, null
+        )
+
+        recorder?.start()
+        isRecording = true
+    }
+
+    fun stop() {
+        if (!isRecording) return
+        try { recorder?.stop() } catch (e: Exception) { }
+        recorder?.reset()
+        recorder?.release()
+        virtualDisplay?.release()
+        projection?.stop()
+        recorder = null
+        virtualDisplay = null
+        projection = null
+        isRecording = false
+    }
+}
