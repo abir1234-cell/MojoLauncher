@@ -1,0 +1,23 @@
+# Feature 1: Auto Potato
+PHONE_CHECK:
+RAM <= 3GB -> Resolution 40%, Render 4, RAM 1200MB
+RAM 4GB    -> Resolution 50%, Render 4, RAM 1400MB
+RAM >= 6GB -> Resolution 70%, Render 6, RAM 2000MB
+GPU Mali  -> Renderer GL4ES
+GPU Adreno-> Renderer MobileGlues
+First launch e auto apply, user chaile change korte parbe
+
+# Feature 2: FPS Counter
+SHOW: Top-left corner, choto text
+TEXT: FPS + Ping + Battery temp
+COLOR: 50+ sobuj, 30-49 holud, 30 er niche lal
+OPTION: ON/OFF, size choto/boro
+Update every 500ms, beshi fast update korle lag hobe
+
+# Feature 3: World Backup
+WHEN: Game start er age + protidin ekbar
+BACKUP: saves folder zip kore rakha
+KEEP: Last 3 ta backup, purano auto delete
+SAVE: Documents/AbirLauncher/Backups
+RESTORE: Ek click e ager world fire ana
+WARNING: Backup er somoy game start hobe na
