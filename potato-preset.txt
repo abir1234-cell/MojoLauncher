@@ -1,16 +1,40 @@
-# Abir Potato Preset - Vivo Y12
-renderDistance:4
-simulationDistance:5
-graphicsMode:0
-particles:2
-entityDistanceScaling:0.5
-biomeBlendRadius:0
-maxFps:60
-enableVsync:false
-mipmapLevels:0
-ao:false
-clouds:false
-RAM_MB=1400
-RESOLUTION_SCALE=50
-RENDERER=GL4ES
-JVM_ARGS=-XX:+UseG1GC -XX:MaxGCPauseMillis=50
+package com.abir.launcher.preset
+
+import java.io.File
+
+object PotatoPreset {
+
+    const val RAM_MB = 1400
+    const val RESOLUTION_SCALE = 50
+    const val RENDERER = "GL4ES"
+    const val JVM_ARGS = "-XX:+UseG1GC -XX:MaxGCPauseMillis=50"
+
+    fun apply(gameDir: File) {
+        if (!gameDir.exists()) gameDir.mkdirs()
+        val options = File(gameDir, "options.txt")
+
+        val settings = linkedMapOf(
+            "renderDistance" to "4",
+            "simulationDistance" to "5",
+            "graphicsMode" to "0",
+            "particles" to "2",
+            "entityDistanceScaling" to "0.5",
+            "biomeBlendRadius" to "0",
+            "maxFps" to "60",
+            "enableVsync" to "false",
+            "mipmapLevels" to "0",
+            "ao" to "false",
+            "renderClouds" to "false",
+            "fancyGraphics" to "false",
+            "biomeBlendRadius" to "0"
+        )
+
+        val oldLines = if (options.exists()) options.readLines() else emptyList()
+        val kept = oldLines.filter { line ->
+            settings.keys.none { line.startsWith("$it:") }
+        }
+
+        val newLines = kept + settings.map { "${it.key}:${it.value}" }
+        options.writeText(newLines.joinToString("\n"))
+    }
+}
