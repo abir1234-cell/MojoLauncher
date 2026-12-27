@@ -1,0 +1,32 @@
+# Optimize Button System
+# Shizuku diye cholbe
+
+WHITELIST:
+com.whatsapp
+com.facebook.orca
+com.google.android.inputmethod.latin
+moe.shizuku.privileged.api
+SELF_LAUNCHER
+
+OPTIMIZE_CLICK:
+1. Check Shizuku permission
+2. Force-stop all apps except whitelist
+   am force-stop <package>
+3. Fixed performance ON
+   cmd power set-fixed-performance-mode-enabled true
+4. Battery saver OFF
+   cmd power set-mode 0
+5. Animation OFF
+   settings put global window_animation_scale 0
+   settings put global transition_animation_scale 0
+   settings put global animator_duration_scale 0
+6. Start game
+
+GAME_EXIT:
+1. Fixed performance OFF
+   cmd power set-fixed-performance-mode-enabled false
+2. Animation restore 1.0
+   settings put global window_animation_scale 1
+   settings put global transition_animation_scale 1
+   settings put global animator_duration_scale 1
+3. Back to launcher
