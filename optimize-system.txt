@@ -1,32 +1,49 @@
-# Optimize Button System
-# Shizuku diye cholbe
+package com.abir.launcher.optimizer
 
-WHITELIST:
-com.whatsapp
-com.facebook.orca
-com.google.android.inputmethod.latin
-moe.shizuku.privileged.api
-SELF_LAUNCHER
+import rikka.shizuku.Shizuku
 
-OPTIMIZE_CLICK:
-1. Check Shizuku permission
-2. Force-stop all apps except whitelist
-   am force-stop <package>
-3. Fixed performance ON
-   cmd power set-fixed-performance-mode-enabled true
-4. Battery saver OFF
-   cmd power set-mode 0
-5. Animation OFF
-   settings put global window_animation_scale 0
-   settings put global transition_animation_scale 0
-   settings put global animator_duration_scale 0
-6. Start game
+object ShizukuOptimizer {
 
-GAME_EXIT:
-1. Fixed performance OFF
-   cmd power set-fixed-performance-mode-enabled false
-2. Animation restore 1.0
-   settings put global window_animation_scale 1
-   settings put global transition_animation_scale 1
-   settings put global animator_duration_scale 1
-3. Back to launcher
+    private val whitelist = setOf(
+        "com.whatsapp",
+        "com.facebook.orca",
+        "com.google.android.inputmethod.latin",
+        "moe.shizuku.privileged.api"
+    )
+
+    fun hasPermission(): Boolean {
+        return Shizuku.pingBinder() &&
+            Shizuku.checkSelfPermission() == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
+    fun requestPermission() {
+        if (Shizuku.pingBinder()) Shizuku.requestPermission(1001)
+    }
+
+    private fun shell(cmd: String) {
+        try {
+            val process = Shizuku.newProcess(arrayOf("sh", "-c", cmd), null, null)
+            process.waitFor()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+
+    fun optimize(myPackage: String, installedPackages: List<String>) {
+        installedPackages
+            .filter { it !in whitelist && it != myPackage }
+            .forEach { shell("am force-stop $it") }
+
+        shell("cmd power set-fixed-performance-mode-enabled true")
+        shell("settings put global window_animation_scale 0")
+        shell("settings put global transition_animation_scale 0")
+        shell("settings put global animator_duration_scale 0")
+    }
+
+    fun restore() {
+        shell("cmd power set-fixed-performance-mode-enabled false")
+        shell("settings put global window_animation_scale 1")
+        shell("settings put global transition_animation_scale 1")
+        shell("settings put global animator_duration_scale 1")
+    }
+}
